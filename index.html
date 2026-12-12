@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ar" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f17">
+<title>GOLD AI — Multi-Chart XAUUSD</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand"><span class="logo">◆</span> GOLD <b>AI</b></div>
+  <div class="ticker"><span id="sym">XAUUSD</span><span id="px">–</span><span id="pxchg"></span></div>
+  <div class="status"><span id="dot" class="dot"></span><span id="stxt">idle</span></div>
+  <button id="btnSettings" class="icon-btn" title="Settings" aria-label="Settings">⚙</button>
+</header>
+
+<main id="pages"></main>
+
+<nav id="bottomnav" aria-label="Pages"></nav>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <h3>Settings</h3>
+    <label>Data source
+      <select id="setProvider">
+        <option value="binance">Binance PAXG/USDT (live, no key) — gold-backed proxy of XAUUSD</option>
+        <option value="twelvedata">Twelve Data XAU/USD spot (API key)</option>
+      </select>
+    </label>
+    <label id="rowKey">Twelve Data API key
+      <input id="setKey" type="password" autocomplete="off" placeholder="free key from twelvedata.com">
+    </label>
+    <label id="rowPoll">Poll interval (seconds, min 20)
+      <input id="setPoll" type="number" min="20" max="600" value="75">
+    </label>
+    <p class="hint">All pages read from ONE synchronized feed. Twelve Data free plan: 8 req/min — only the 1-minute series is polled and higher timeframes are built from it.</p>
+    <div class="row">
+      <button id="btnResetHist" class="btn ghost">Clear all logs</button>
+      <span class="spacer"></span>
+      <button id="btnCancel" class="btn ghost">Cancel</button>
+      <button id="btnSave" class="btn primary">Save &amp; reconnect</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
