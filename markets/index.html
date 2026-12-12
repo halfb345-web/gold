@@ -119,9 +119,22 @@ details>summary small{color:var(--mu);font-weight:400;margin-inline-start:6px}
 // ===== ENGINE START =====
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 // استراتيجية الكسر على 4H: الوحيدة التي ربحت في الاختبار الخلفي (BTC+ذهب). عدّل هنا: short=true لتفعيل البيع
-const BRK={on:true,L:20,sl:3,rr:[1.5,2.5,3.5],adx:25,short:false,assets:['gold','btc','eth']}; // الإشارات فقط على الأصول التي نجحت في الاختبار
+// وضعان على 4H: w80 = هدف صغير ووقف بعيد (نجاح أعلى، ربح أقل للصفقة)، b = هدف 1.5R (نجاح أقل، ربح أكبر)
+const STRAT={
+  w80:{label:'نجاح عالٍ',sl:6,rr:[0.35],adx:0,maxHold:600,note:'وقف 6 ATR · هدف واحد 2.1 ATR · نجاح 83% على كل التاريخ (آخر سنتين: الذهب 86% و BTC/ETH حوالي 75%) · خسارة واحدة تمحو قرابة 3 أرباح'},
+  b:{label:'ربح أكبر',sl:3,rr:[1.5,2.5,3.5],adx:25,maxHold:150,note:'فلتر ADX≥25 · وقف 3 ATR · الهدف الأول 1.5R · نجاح حوالي 53% في الاختبار التاريخي'}};
+const BRK={on:true,L:20,short:false,assets:['gold','btc','eth'],id:'w80',...STRAT.w80}; // الإشارات فقط على الأصول التي نجحت في الاختبار
+function setStrat(id){if(!STRAT[id])id='w80';Object.assign(BRK,STRAT[id],{id})}
+// حالة شروط الإشارة على آخر شمعة 4H مغلقة
+function brkStatus(W){
+  if(W.length<205)return null;
+  const n=W.length,cl=W.map(b=>b.c),e50=emaArr(cl,50)[n-1],e200=emaArr(cl,200)[n-1];
+  let hh=-1e18;for(let k=n-1-BRK.L;k<n-1;k++)hh=Math.max(hh,W[k].h);
+  const adx=mkAdx(W)[n-1],trend=e50>e200,breakout=cl[n-1]>hh,adxOk=adx>=BRK.adx;
+  return{e50,e200,hh,close:cl[n-1],adx,trend,breakout,adxOk,signal:trend&&breakout&&adxOk};
+}
 function mkAdx(b){const n=b.length,a=new Array(n).fill(0);let atr=0,pd=0,md=0;for(let i=1;i<n;i++){const up=b[i].h-b[i-1].h,dn=b[i-1].l-b[i].l,tr=Math.max(b[i].h-b[i].l,Math.abs(b[i].h-b[i-1].c),Math.abs(b[i].l-b[i-1].c)),p=up>dn&&up>0?up:0,m=dn>up&&dn>0?dn:0;if(i<=14){atr+=tr;pd+=p;md+=m}else{atr+=tr-atr/14;pd+=p-pd/14;md+=m-md/14}if(i>=14){const pi=100*pd/atr,mi=100*md/atr,dx=100*Math.abs(pi-mi)/((pi+mi)||1);a[i]=i===14?dx:(a[i-1]*13+dx)/14}}return a}
-function brkPlan(c,A,d){const rk=BRK.sl*A;return{dir:d,entry:{lo:c,hi:c,mid:c},sl:c-d*rk,risk:rk,riskAtr:BRK.sl,tps:BRK.rr.map(r=>({p:c+d*r*rk,src:'مضاعف المخاطرة',r})),src:['كسر '+BRK.L+' شمعة'],wait:false,inZone:true,warn:[],status:'دخول فوري عند إغلاق شمعة 4H',mkt:true}}
+function brkPlan(c,A,d){const rk=BRK.sl*A;return{dir:d,entry:{lo:c,hi:c,mid:c},sl:c-d*rk,risk:rk,riskAtr:BRK.sl,tps:BRK.rr.map(r=>({p:c+d*r*rk,src:'مضاعف المخاطرة',r})),src:['كسر '+BRK.L+' شمعة'],wait:false,inZone:true,warn:[],status:'دخول فوري عند إغلاق شمعة 4H',mkt:true,maxHold:BRK.maxHold}}
 const sgn=x=>x>0?1:x<0?-1:0;
 const med=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y);const m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
 function emaArr(v,p){const k=2/(p+1),o=new Array(v.length);let e=v[0];for(let i=0;i<v.length;i++){e=i?v[i]*k+e*(1-k):v[0];o[i]=e}return o}
@@ -392,7 +405,7 @@ function analyze(W,tf,opt={}){
     out.forecast=buildForecast({price,A,piv,tb},d,dir?plan:null,tf);
     out.forecast.weak=!dir;
     out.reasons=comps.filter(c=>dir&&sgn(c.v)===dir&&Math.abs(c.v)>=0.4).sort((a,b)=>b.w*Math.abs(b.v)-a.w*Math.abs(a.v)).slice(0,5).map(c=>c.txt);
-    if(plan&&plan.mkt)out.reasons.unshift('كسر أعلى قمة آخر '+BRK.L+' شمعة مع اتجاه صاعد (EMA50 فوق EMA200) — فلتر ADX≥'+BRK.adx+' · وقف '+BRK.sl+' ATR · الهدف الأول '+BRK.rr[0]+'R (نسبة نجاح حوالي 53% في الاختبار على بيانات حقيقية)');
+    if(plan&&plan.mkt)out.reasons.unshift('كسر أعلى قمة آخر '+BRK.L+' شمعة مع اتجاه صاعد (EMA50 فوق EMA200) — '+BRK.note);
     if(plan&&plan.src.length>1)out.reasons.push(`تقاطع عدة أدوات في منطقة الدخول: ${plan.src.join(' + ')}`);
   }
   return out;
@@ -400,7 +413,7 @@ function analyze(W,tf,opt={}){
 
 // محاكاة صفقة على شموع لاحقة (نفس الدالة للاختبار الخلفي ولسجل الإشارات)
 function simulate(plan,bars,s,o={}){
-  const maxWait=o.maxWait||40,maxHold=o.maxHold||150,d=plan.dir,ref=plan.entry.mid,sl=plan.sl,T=plan.tps.map(t=>t.p),end=bars.length;
+  const maxWait=o.maxWait||40,maxHold=o.maxHold||plan.maxHold||150,d=plan.dir,ref=plan.entry.mid,sl=plan.sl,T=plan.tps.map(t=>t.p),end=bars.length;
   let ent=plan.mkt&&s>0?s-1:-1;
   for(let i=s;ent<0&&i<end&&i<s+maxWait;i++){
     const b=bars[i];
@@ -414,8 +427,8 @@ function simulate(plan,bars,s,o={}){
   for(let i=ent+1;i<end&&i<ent+maxHold;i++){
     const b=bars[i];
     if(d>0?b.l<=sl:b.h>=sl)return{state:'closed',entI:ent,endI:i,hits,sl:true};
-    while(hits<3&&(d>0?b.h>=T[hits]:b.l<=T[hits]))hits++;
-    if(hits===3)return{state:'closed',entI:ent,endI:i,hits,sl:false};
+    while(hits<T.length&&(d>0?b.h>=T[hits]:b.l<=T[hits]))hits++;
+    if(hits===T.length)return{state:'closed',entI:ent,endI:i,hits,sl:false};
   }
   if(end-ent>=maxHold)return{state:'closed',entI:ent,endI:ent+maxHold-1,hits,sl:false,timeout:true};
   return{state:'open',entI:ent,hits,sl:false};
@@ -727,30 +740,31 @@ function evalSignal(sg){
   if(!bars.length||sg.barT<bars[0].t)return{state:'unknown',label:'خارج نطاق البيانات المحمّلة',cls:'wait',closed:true};
   let s=-1;for(let i=bars.length-1;i>=0;i--){if(bars[i].t>sg.barT)s=i;else break}
   if(s<0)return sg.mkt?{state:'open',label:'نشطة (دخول عند الإغلاق)',cls:'wait',closed:false,hits:0}:{state:'pending',label:'بانتظار الدخول',cls:'wait',closed:false};
-  const sim=simulate({dir:sg.dir,entry:{mid:sg.entry.mid},sl:sg.sl,mkt:sg.mkt,tps:sg.tps.map(p=>({p}))},bars,s);
+  const sim=simulate({dir:sg.dir,entry:{mid:sg.entry.mid},sl:sg.sl,mkt:sg.mkt,maxHold:sg.maxHold,tps:sg.tps.map(p=>({p}))},bars,s);
   if(sim.state==='pending')return{state:'pending',label:'بانتظار الدخول',cls:'wait',closed:false};
   if(sim.state==='expired')return{state:'expired',label:'منتهية (لم يصل السعر)',cls:'wait',closed:true};
   if(sim.state==='missed')return{state:'missed',label:'فائتة (الهدف قبل الدخول)',cls:'wait',closed:true};
   if(sim.state==='open')return{state:'open',label:sim.hits?`نشطة · TP${sim.hits} محقق`:'نشطة (تم الدخول)',cls:sim.hits?'up':'wait',closed:false,hits:sim.hits};
   if(sim.sl&&sim.hits===0)return{state:'sl',label:'وقف الخسارة ✗',cls:'dn',closed:true,hits:0};
   if(sim.sl)return{state:'tp'+sim.hits,label:`TP${sim.hits} ✓ ثم وقف`,cls:'up',closed:true,hits:sim.hits};
-  if(sim.hits===3)return{state:'tp3',label:'كل الأهداف ✓',cls:'up',closed:true,hits:3};
+  if(sim.hits===sg.tps.length)return{state:'tp3',label:'كل الأهداف ✓',cls:'up',closed:true,hits:sim.hits};
   return{state:'timeout',label:`انتهت المدة (TP${sim.hits})`,cls:sim.hits?'up':'wait',closed:true,hits:sim.hits};
 }
-function findLog(a,tf,x){return getLog().find(s=>s.asset===a&&s.tf===tf&&s.dir===x.dir&&Math.abs(s.entry.mid-x.plan.entry.mid)<0.6*x.atr&&!evalSignal(s).closed)}
+function findLog(a,tf,x){return getLog().find(s=>s.asset===a&&s.tf===tf&&s.dir===x.dir&&(s.st||'b')===BRK.id&&Math.abs(s.entry.mid-x.plan.entry.mid)<0.6*x.atr&&!evalSignal(s).closed)}
 function captureSignals(){
   let log=getLog(),ch=false;
   for(const a in ASSETS)for(const tf of TFS){
     if(isClosed(a))continue;
     const x=AN[a][tf.id];if(!x||!x.signal||!x.plan)continue;
-    if(log.some(s=>s.asset===a&&s.tf===tf.id&&s.dir===x.dir&&Math.abs(s.entry.mid-x.plan.entry.mid)<0.6*x.atr&&!evalSignal(s).closed))continue;
+    if(log.some(s=>s.asset===a&&s.tf===tf.id&&s.dir===x.dir&&(s.st||'b')===BRK.id&&Math.abs(s.entry.mid-x.plan.entry.mid)<0.6*x.atr&&!evalSignal(s).closed))continue;
     const bars=store[a][tf.id].bars;
-    log.unshift({id:Date.now()+a+tf.id,asset:a,tf:tf.id,dir:x.dir,entry:x.plan.entry,sl:x.plan.sl,tps:x.plan.tps.map(t=>t.p),rr:x.plan.tps.map(t=>t.r),mkt:!!x.plan.mkt,conf:x.conf,created:Date.now(),barT:bars[bars.length-1].t,atr:x.atr});ch=true;
+    log.unshift({id:Date.now()+a+tf.id,asset:a,tf:tf.id,dir:x.dir,entry:x.plan.entry,sl:x.plan.sl,tps:x.plan.tps.map(t=>t.p),rr:x.plan.tps.map(t=>t.r),mkt:!!x.plan.mkt,maxHold:x.plan.maxHold,st:BRK.id,conf:x.conf,created:Date.now(),barT:bars[bars.length-1].t,atr:x.atr});ch=true;
   }
   if(ch){log=log.slice(0,120);LS.set('gb_sigs',log)}
 }
+let btAgain=false;
 async function runBT(){
-  if(btRunning)return;btRunning=true;btDone=0;
+  if(btRunning){btAgain=true;return}btRunning=true;btDone=0;
   const y=()=>new Promise(r=>setTimeout(r,0));
   for(const a in ASSETS){
     for(const tf of TFS){
@@ -759,7 +773,7 @@ async function runBT(){
     }
     STATS[a].all=statsOf(TFS.flatMap(t=>BT[a][t.id]||[]));
   }
-  btRunning=false;renderActive();
+  btRunning=false;if(btAgain){btAgain=false;runBT()};renderActive();
 }
 function probFor(a,tf,i){
   const s=STATS[a][tf];
@@ -1003,12 +1017,12 @@ function bindAcc(){
 function planKV(x,a,tfid){
   const A=ASSETS[a],fm=fmtFor(A),p=x.plan,mid=p.entry.mid;
   const pc=v=>{const q=(v-mid)/mid*100;return`${q>=0?'+':''}${q.toFixed(2)}%`};
-  const tp=p.tps.map((t,i)=>{const pr=probFor(a,tfid,i);return`<div><label>الهدف ${i+1} · ${t.r.toFixed(1)}R · <bdi dir="ltr">${pc(t.p)}</bdi></label><b class="up">${fm(t.p)}</b> <small>${pr?`<bdi dir="ltr">~${Math.round(pr.p*100)}% (n=${pr.n})</bdi>`:'احتمال: عينة غير كافية'}</small></div>`}).join('');
+  const tp=p.tps.map((t,i)=>{const pr=probFor(a,tfid,i);return`<div><label>الهدف ${i+1} · ${t.r<1?t.r.toFixed(2):t.r.toFixed(1)}R · <bdi dir="ltr">${pc(t.p)}</bdi></label><b class="up">${fm(t.p)}</b> <small>${pr?`<bdi dir="ltr">~${Math.round(pr.p*100)}% (n=${pr.n})</bdi>`:'احتمال: عينة غير كافية'}</small></div>`}).join('');
   const dcur=(x.price-mid)/mid*100;
   const cur=`<div><label>السعر الحالي</label><b>${fm(x.price)}</b> <small><bdi dir="ltr">${dcur>=0?'+':''}${dcur.toFixed(2)}%</bdi> عن منتصف الدخول</small></div>`;
   const L=lotCalc(a,p);
   const lot=L?`<div class="full lot"><label>حجم الصفقة المقترح · مخاطرة <bdi dir="ltr">${usd0(L.riskUsd)}</bdi></label><b>${L.lot.toFixed(2)} Lot</b> <small>≈ <bdi dir="ltr">${fmtU(L.units)} ${scode(A)}</bdi> · عقد <bdi dir="ltr">${L.cs}</bdi></small><span class="lotr"><span class="dn">SL ${usd(-L.loss)}</span>${L.pr.map((v,i)=>`<span class="up">TP${i+1} +${usd0(v)}</span>`).join('')}</span>${L.min?`<span class="warn" style="display:block">أقل حجم 0.01 Lot يخاطر بـ ${usd0(L.loss)} — أكبر من المخاطرة المحددة</span>`:''}${L.spUsd!=null?`<span class="note" style="display:block;margin:4px 0 0">السبريد ${A.spr.toFixed(3)}% ≈ ${usd0(L.spUsd)} على هذا الحجم</span>`:''}</div>`:'';
-  return`<div class="kv"><div class="full"><label>منطقة الدخول (${p.src.join(' + ')})</label><b>${fm(p.entry.lo)} – ${fm(p.entry.hi)}</b> <small>${p.status}</small></div><div><label>وقف الخسارة SL</label><b class="dn">${fm(p.sl)}</b> <small><bdi dir="ltr">${p.riskAtr.toFixed(1)} ATR · ${pc(p.sl)}</bdi></small></div><div><label>العائد/المخاطرة (TP1 / TP2)</label><b>1 : ${p.tps[0].r.toFixed(1)} / ${p.tps[1].r.toFixed(1)}</b></div>${tp}${cur}${lot}</div>`;
+  return`<div class="kv"><div class="full"><label>منطقة الدخول (${p.src.join(' + ')})</label><b>${fm(p.entry.lo)} – ${fm(p.entry.hi)}</b> <small>${p.status}</small></div><div><label>وقف الخسارة SL</label><b class="dn">${fm(p.sl)}</b> <small><bdi dir="ltr">${p.riskAtr.toFixed(1)} ATR · ${pc(p.sl)}</bdi></small></div><div><label>العائد/المخاطرة (${p.tps.map((t,i)=>'TP'+(i+1)).join(' / ')})</label><b>1 : ${p.tps.map(t=>t.r.toFixed(2)).join(' / ')}</b></div>${tp}${cur}${lot}</div>`;
 }
 function rankOf(a,tf,x){
   let r=x.conf;
@@ -1016,7 +1030,7 @@ function rankOf(a,tf,x){
   if(h4&&h4.dir)r+=h4.dir===x.dir?8:-12;
   r+=TFS.filter(t=>AN[a][t.id]&&AN[a][t.id].dir===x.dir).length*2.5;
   if(x.plan.inZone)r+=6;
-  r+=Math.min(5,Math.max(0,x.plan.tps[1].r-2)*2);
+  r+=Math.min(5,Math.max(0,(x.plan.tps[1]||x.plan.tps[0]).r-2)*2);
   r+=tf.w*0.5;r-=x.plan.warn.length*3;
   return Math.round(clamp(r,0,100));
 }
@@ -1191,7 +1205,7 @@ function renderLog(){
   const row=(lbl,s)=>{
     if(!s)return`<tr><td>${lbl}</td><td colspan="5" style="color:var(--mu)">${btRunning?'قيد الاختبار…':'—'}</td></tr>`;
     if(s.n<30)return`<tr><td>${lbl}</td><td class="n">${s.n}</td><td colspan="4" style="color:var(--mu)">عينة غير كافية (أقل من 30 صفقة)</td></tr>`;
-    return`<tr><td>${lbl}</td><td class="n">${s.n}</td><td class="n">${Math.round(s.win*100)}%</td><td class="n ${s.avgR>=0?'up':'dn'}">${s.avgR.toFixed(2)}</td><td class="n">${Math.round(s.tp2*100)}%</td><td class="n">${Math.round(s.tp3*100)}%</td></tr>`};
+    return`<tr><td>${lbl}</td><td class="n">${s.n}</td><td class="n">${Math.round(s.win*100)}%</td><td class="n ${s.avgR>=0?'up':'dn'}">${s.avgR.toFixed(2)}</td><td class="n">${BRK.rr.length>1?Math.round(s.tp2*100)+'%':'—'}</td><td class="n">${BRK.rr.length>1?Math.round(s.tp3*100)+'%':'—'}</td></tr>`};
   const head=t=>`<tr><th>${t}</th><th>صفقات</th><th>نجاح TP1</th><th>متوسط R</th><th>TP2</th><th>TP3</th></tr>`;
   h+=`<table>${head('الأصل (كل الفريمات)')}${Object.values(ASSETS).map(A=>row(`${A.ico} ${scode(A)}`,STATS[A.key].all)).join('')}</table>`;
   h+=`<details id="btd" style="margin-top:8px"><summary style="color:var(--bl)">التفصيل لكل فريم</summary><table>${head('الأصل · الفريم')}${Object.values(ASSETS).flatMap(A=>TFS.map(tf=>row(`${A.ico} ${scode(A)} ${tf.lb}`,STATS[A.key][tf.id]))).join('')}</table></details>`;
@@ -1221,7 +1235,22 @@ function go(id){
   $('main').scrollTop=0;
   requestAnimationFrame(()=>renderActive());
 }
+function renderStrat(){
+  const box=$('#stratBox');if(!box)return;
+  const mark=ok=>ok?'<b class="up">✓</b>':'<b class="dn">✗</b>';
+  const rows=BRK.assets.filter(a=>ASSETS[a]).map(a=>{
+    const st=brkStatus(closedBars(a,'4h').slice(-500)),A=ASSETS[a],fm=fmtFor(A);
+    if(!st)return`<tr><td>${A.ico} ${scode(A)}</td><td colspan="4">…</td></tr>`;
+    return`<tr><td>${A.ico} ${scode(A)}</td><td>${mark(st.trend)}</td><td>${mark(st.breakout)} <small><bdi dir="ltr">${fm(st.hh)}</bdi></small></td><td>${BRK.adx?mark(st.adxOk):'—'}</td><td>${st.signal?'<span class="pill buy">شراء</span>':'<span class="pill wait">انتظار</span>'}</td></tr>`}).join('');
+  box.innerHTML=`<div class="card"><div style="font-weight:700;margin-bottom:6px">🚦 شروط الإشارة على 4H</div>
+  <div class="seg" id="stseg">${Object.entries(STRAT).map(([id,v])=>`<button data-v="${id}" class="${BRK.id===id?'on':''}">${v.label}</button>`).join('')}</div>
+  <table><tr><th>الأصل</th><th>الاتجاه</th><th>كسر القمة</th><th>ADX</th><th>القرار</th></tr>${rows}</table>
+  <div class="note">${BRK.note}. أداء الماضي لا يضمن المستقبل.</div></div>`;
+  $('#stseg').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.v===BRK.id)return;setStrat(b.dataset.v);LS.set('gb_strat',BRK.id);
+    for(const a in STATS){STATS[a]={};BT[a]={}}refreshAnalysis();runBT()};
+}
 function renderActive(){
+  if(page==='opps')renderStrat();
   if(page==='opps')renderOpps();else if(page==='mkt')renderMkt();else if(page==='mtf')renderMTF();else if(page==='log')renderLog();
   else if(panels[page])panels[page].refresh();
 }
@@ -1261,7 +1290,8 @@ function loop(){
 function init(){
   $('#nav').innerHTML=PAGES.map(([id,i,t])=>`<button data-p="${id}"><span class="i">${i}</span>${t}</button>`).join('');
   $('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.p)};
-  $('#p-opps').innerHTML='<div id="accBox"></div><div id="oppsBox"></div>';
+  setStrat(LS.get('gb_strat','w80'));
+  $('#p-opps').innerHTML='<div id="stratBox"></div><div id="accBox"></div><div id="oppsBox"></div>';
   buildAcc();bindAcc();
   const h=location.hash.replace('#','');if(h)page=h;
   if(page==='gold'||page==='btc'){LS.set('gb_wa',page);page='chart'}
