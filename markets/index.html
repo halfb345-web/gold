@@ -119,7 +119,7 @@ details>summary small{color:var(--mu);font-weight:400;margin-inline-start:6px}
 // ===== ENGINE START =====
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 // استراتيجية الكسر على 4H: الوحيدة التي ربحت في الاختبار الخلفي (BTC+ذهب). عدّل هنا: short=true لتفعيل البيع
-const BRK={on:true,L:20,sl:3,rr:[1.5,2.5,3.5],adx:25,short:false};
+const BRK={on:true,L:20,sl:3,rr:[1.5,2.5,3.5],adx:25,short:false,assets:['gold','btc','eth']}; // الإشارات فقط على الأصول التي نجحت في الاختبار
 function mkAdx(b){const n=b.length,a=new Array(n).fill(0);let atr=0,pd=0,md=0;for(let i=1;i<n;i++){const up=b[i].h-b[i-1].h,dn=b[i-1].l-b[i].l,tr=Math.max(b[i].h-b[i].l,Math.abs(b[i].h-b[i-1].c),Math.abs(b[i].l-b[i-1].c)),p=up>dn&&up>0?up:0,m=dn>up&&dn>0?dn:0;if(i<=14){atr+=tr;pd+=p;md+=m}else{atr+=tr-atr/14;pd+=p-pd/14;md+=m-md/14}if(i>=14){const pi=100*pd/atr,mi=100*md/atr,dx=100*Math.abs(pi-mi)/((pi+mi)||1);a[i]=i===14?dx:(a[i-1]*13+dx)/14}}return a}
 function brkPlan(c,A,d){const rk=BRK.sl*A;return{dir:d,entry:{lo:c,hi:c,mid:c},sl:c-d*rk,risk:rk,riskAtr:BRK.sl,tps:BRK.rr.map(r=>({p:c+d*r*rk,src:'مضاعف المخاطرة',r})),src:['كسر '+BRK.L+' شمعة'],wait:false,inZone:true,warn:[],status:'دخول فوري عند إغلاق شمعة 4H',mkt:true}}
 const sgn=x=>x>0?1:x<0?-1:0;
@@ -712,7 +712,7 @@ function refreshAnalysis(){
     const fm=fmtFor(ASSETS[a]);
     for(const tf of TFS){
       const cb=closedBars(a,tf.id);
-      try{AN[a][tf.id]=cb.length>=150?analyze(cb.slice(-500),tf,{price:livePrice(a),fmt:fm}):null}catch(e){console.error(e);AN[a][tf.id]=null}
+      try{AN[a][tf.id]=cb.length>=150?analyze(cb.slice(-500),tf,{price:livePrice(a),fmt:fm}):null;const s=AN[a][tf.id];if(s&&!BRK.assets.includes(a)){s.signal=false;s.blocked=true}}catch(e){console.error(e);AN[a][tf.id]=null}
     }
     const h4=AN[a]['4h'];
     for(const id of['1h','15m','5m']){const x=AN[a][id];if(x&&x.plan&&h4&&h4.trend&&h4.trend!==x.plan.dir)x.plan.warn=x.plan.warn.concat(['عكس اتجاه الفريم الأكبر 4H — مخاطرة أعلى'])}
@@ -953,6 +953,7 @@ const strengthTxt=s=>{const v=Math.abs(s);return v<0.2?'ضعيفة':v<0.4?'مت�
 const pillFor=(x)=>x.signal?(x.dir>0?'<span class="pill buy">شراء BUY</span>':'<span class="pill sell">بيع SELL</span>'):'<span class="pill wait">انتظار</span>';
 function noSig(x){
   if(!x)return'لا توجد بيانات كافية لهذا الفريم بعد';
+  if(x.blocked)return'الإشارات مفعّلة فقط على الذهب و BTC و ETH: الاختبار الخلفي لم يثبت نجاح الاستراتيجية على هذا الأصل';
   if(!x.dir)return'لا اتجاه واضح: الإشارات الصاعدة والهابطة متعادلة تقريباً';
   if(!x.plan)return'لا توجد منطقة دخول قوية قريبة من السعر';
   if(Math.abs(x.score)<0.30)return'قوة الإشارة أقل من الحد الأدنى المطلوب';
