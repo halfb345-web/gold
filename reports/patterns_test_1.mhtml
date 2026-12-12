@@ -1,0 +1,58 @@
+From: <Saved by Blink>
+Snapshot-Content-Location: https://bilalbhh.github.io/100cham3a/patterns.html
+Subject: =?utf-8?Q?=D8=A7=D8=AE=D8=AA=D8=A8=D8=A7=D8=B1=20=D8=A7=D9=84=D8=A3=D9=86?=
+ =?utf-8?Q?=D9=85=D8=A7=D8=B7=20=D8=B9=D9=84=D9=89=20=D8=A7=D9=84=D8=AA=D8?=
+ =?utf-8?Q?=A7=D8=B1=D9=8A=D8=AE?=
+Date: Sat, 12 Dec 2026 15:32:43 GMT
+MIME-Version: 1.0
+Content-Type: multipart/related;
+	type="text/html";
+	boundary="----MultipartBoundary--pr9vC8JQrpZw6ykJpLVZVkN62i08i6Ox8lLug0S8ds----"
+
+
+------MultipartBoundary--pr9vC8JQrpZw6ykJpLVZVkN62i08i6Ox8lLug0S8ds----
+Content-Type: text/html
+Content-ID: <frame-6BC02F3353DFDFEBA87BACC245EE83CE@mhtml.blink>
+Content-Transfer-Encoding: binary
+Content-Location: https://bilalbhh.github.io/100cham3a/patterns.html
+
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><link rel="stylesheet" type="text/css" href="cid:css-2d8e692a-1b90-4711-9cd1-ac1faf96d735@mhtml.blink" /><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>اختبار الأنماط على التاريخ</title>
+</head><body>
+<h3>📐 اختبار الأنماط على الذهب والفوركس والكريبتو</h3>
+<div><select id="tf"><option value="4h" selected="">4H</option><option value="1h">1H</option><option value="1d">1D</option></select>
+<input id="n" type="number" value="15000" style="width:90px"> شمعة
+<input id="cost" type="number" step="0.01" value="0.03" style="width:70px"> تكلفة %
+<button id="go">ابدأ</button></div>
+<div id="st"><small>انتهى ✅ ذهب · BTC · ETH · EUR* · GBP* · AUD*</small></div><div id="out"><div class="card"><b>متوسط R · كل الفترة</b><table><tbody><tr><th>النمط</th><th>ذهب</th><th>BTC</th><th>ETH</th><th>EUR*</th><th>GBP*</th><th>AUD*</th><th>الكل</th></tr><tr><td>قمة/قاع مزدوج</td><td class="r">-0.02<small> ·181</small></td><td class="r">-0.18<small> ·125</small></td><td class="r">-0.08<small> ·105</small></td><td class="g">+0.05<small> ·67</small></td><td class="g">+0.11<small> ·68</small></td><td class="r">-0.32<small> ·83</small></td><td class="r">-0.08<small> ·629</small></td></tr><tr><td>رأس وكتفين (عادي/معكوس)</td><td class="g">+0.09<small> ·36</small></td><td class="r">-0.15<small> ·35</small></td><td class="g">+0.30<small> ·35</small></td><td class="gr">+0.12<small> ·24</small></td><td class="gr">-0.45<small> ·19</small></td><td class="gr">-0.26<small> ·23</small></td><td class="r">-0.02<small> ·172</small></td></tr><tr><td>مثلث صاعد/هابط</td><td class="g">+0.01<small> ·98</small></td><td class="r">-0.04<small> ·90</small></td><td class="r">-0.11<small> ·89</small></td><td class="g">+0.02<small> ·72</small></td><td class="r">-0.33<small> ·57</small></td><td class="r">-0.21<small> ·72</small></td><td class="r">-0.09<small> ·478</small></td></tr><tr><td>علم (Flag)</td><td class="g">+0.07<small> ·143</small></td><td class="r">-0.01<small> ·267</small></td><td class="g">+0.12<small> ·267</small></td><td class="r">-0.27<small> ·369</small></td><td class="r">-0.25<small> ·139</small></td><td class="r">-0.04<small> ·86</small></td><td class="r">-0.07<small> ·1271</small></td></tr><tr><td>ابتلاع (Engulfing)</td><td class="r">-0.19<small> ·1367</small></td><td class="g">+0.03<small> ·1412</small></td><td class="g">+0.05<small> ·1415</small></td><td class="r">-0.22<small> ·1560</small></td><td class="r">-0.18<small> ·796</small></td><td class="r">-0.28<small> ·813</small></td><td class="r">-0.12<small> ·7363</small></td></tr><tr><td>دبوس (Pin Bar)</td><td class="r">-0.25<small> ·1869</small></td><td class="r">-0.08<small> ·1672</small></td><td class="r">-0.06<small> ·1717</small></td><td class="r">-0.36<small> ·1609</small></td><td class="r">-0.26<small> ·934</small></td><td class="r">-0.34<small> ·1020</small></td><td class="r">-0.21<small> ·8821</small></td></tr><tr><td>نجمة الصباح/المساء</td><td class="r">-0.16<small> ·415</small></td><td class="g">+0.00<small> ·426</small></td><td class="g">+0.01<small> ·445</small></td><td class="r">-0.23<small> ·509</small></td><td class="r">-0.27<small> ·265</small></td><td class="r">-0.14<small> ·289</small></td><td class="r">-0.12<small> ·2349</small></td></tr></tbody></table><small>القيمة = متوسط R بعد التكلفة · عدد الصفقات. رمادي = أقل من 30 صفقة.</small></div><div class="card"><b>متوسط R · آخر 40% من التاريخ (اختبار)</b><table><tbody><tr><th>النمط</th><th>ذهب</th><th>BTC</th><th>ETH</th><th>EUR*</th><th>GBP*</th><th>AUD*</th><th>الكل</th></tr><tr><td>قمة/قاع مزدوج</td><td class="r">-0.08<small> ·53</small></td><td class="r">-0.04<small> ·52</small></td><td class="r">-0.04<small> ·47</small></td><td class="g">+0.14<small> ·43</small></td><td class="gr">-0.12<small> ·23</small></td><td class="gr">-0.39<small> ·28</small></td><td class="r">-0.07<small> ·246</small></td></tr><tr><td>رأس وكتفين (عادي/معكوس)</td><td class="gr">+0.37<small> ·15</small></td><td class="gr">-0.44<small> ·7</small></td><td class="gr">+0.48<small> ·14</small></td><td class="gr">+0.46<small> ·11</small></td><td class="gr">-0.46<small> ·6</small></td><td class="gr">-0.18<small> ·5</small></td><td class="g">+0.18<small> ·58</small></td></tr><tr><td>مثلث صاعد/هابط</td><td class="r">-0.04<small> ·42</small></td><td class="g">+0.02<small> ·40</small></td><td class="r">-0.36<small> ·31</small></td><td class="g">+0.09<small> ·42</small></td><td class="gr">-0.58<small> ·20</small></td><td class="gr">-0.12<small> ·21</small></td><td class="r">-0.11<small> ·196</small></td></tr><tr><td>علم (Flag)</td><td class="g">+0.14<small> ·101</small></td><td class="g">+0.14<small> ·115</small></td><td class="g">+0.21<small> ·106</small></td><td class="r">-0.08<small> ·98</small></td><td class="g">+0.01<small> ·44</small></td><td class="r">-0.26<small> ·43</small></td><td class="g">+0.07<small> ·507</small></td></tr><tr><td>ابتلاع (Engulfing)</td><td class="r">-0.11<small> ·656</small></td><td class="g">+0.06<small> ·618</small></td><td class="g">+0.03<small> ·607</small></td><td class="r">-0.24<small> ·556</small></td><td class="r">-0.13<small> ·333</small></td><td class="r">-0.16<small> ·321</small></td><td class="r">-0.08<small> ·3091</small></td></tr><tr><td>دبوس (Pin Bar)</td><td class="r">-0.23<small> ·766</small></td><td class="r">-0.06<small> ·649</small></td><td class="r">-0.04<small> ·651</small></td><td class="r">-0.37<small> ·639</small></td><td class="r">-0.31<small> ·345</small></td><td class="r">-0.28<small> ·375</small></td><td class="r">-0.20<small> ·3425</small></td></tr><tr><td>نجمة الصباح/المساء</td><td class="r">-0.11<small> ·207</small></td><td class="r">-0.18<small> ·195</small></td><td class="r">-0.09<small> ·178</small></td><td class="r">-0.38<small> ·163</small></td><td class="r">-0.34<small> ·100</small></td><td class="g">+0.08<small> ·103</small></td><td class="r">-0.17<small> ·946</small></td></tr></tbody></table><small>القيمة = متوسط R بعد التكلفة · عدد الصفقات. رمادي = أقل من 30 صفقة.</small></div><div class="card"><b>ملخص كل الأصول</b><table><tbody><tr><th>النمط</th><th>صفقات</th><th>نجاح</th><th>متوسط R</th><th>PF</th><th>اختبار R</th></tr><tr><td>قمة/قاع مزدوج</td><td>629</td><td>55%</td><td class="r">-0.08</td><td>0.82</td><td class="r">-0.07</td></tr><tr><td>رأس وكتفين (عادي/معكوس)</td><td>172</td><td>45%</td><td class="r">-0.02</td><td>0.97</td><td class="g">+0.18</td></tr><tr><td>مثلث صاعد/هابط</td><td>478</td><td>42%</td><td class="r">-0.09</td><td>0.84</td><td class="r">-0.11</td></tr><tr><td>علم (Flag)</td><td>1271</td><td>32%</td><td class="r">-0.07</td><td>0.90</td><td class="g">+0.07</td></tr><tr><td>ابتلاع (Engulfing)</td><td>7363</td><td>39%</td><td class="r">-0.12</td><td>0.82</td><td class="r">-0.08</td></tr><tr><td>دبوس (Pin Bar)</td><td>8821</td><td>37%</td><td class="r">-0.21</td><td>0.70</td><td class="r">-0.20</td></tr><tr><td>نجمة الصباح/المساء</td><td>2349</td><td>40%</td><td class="r">-0.12</td><td>0.82</td><td class="r">-0.17</td></tr></tbody></table><b>❌ ما كاين نمط رابح في الفترتين بعينة كافية</b><br><small>* EUR/GBP/AUD = أزواج USDT في Binance كبديل للفوركس (تتداول 24/7، وليست فوركس حقيقي). أهداف الأنماط = المسافة المقاسة بحد أقصى 3R، ووقف الخسارة عند حافة النمط، ودخول عند إغلاق شمعة الكسر.</small></div></div>
+
+</body></html>
+------MultipartBoundary--pr9vC8JQrpZw6ykJpLVZVkN62i08i6Ox8lLug0S8ds----
+Content-Type: text/css
+Content-Transfer-Encoding: binary
+Content-Location: cid:css-2d8e692a-1b90-4711-9cd1-ac1faf96d735@mhtml.blink
+
+@charset "utf-8";
+
+body { background: rgb(11, 18, 32); color: rgb(229, 233, 240); font: 14px system-ui, sans-serif; margin: 0px; padding: 12px; }
+
+select, input, button { background: rgb(22, 31, 51); color: rgb(229, 233, 240); border: 1px solid rgb(42, 54, 82); border-radius: 8px; padding: 8px; margin: 3px; font: inherit; }
+
+button { background: rgb(37, 99, 235); border: 0px; font-weight: 700; }
+
+table { width: 100%; border-collapse: collapse; margin: 8px 0px; font-size: 12px; }
+
+th, td { padding: 5px 3px; border-bottom: 1px solid rgb(34, 44, 68); text-align: center; }
+
+td:first-child, th:first-child { text-align: right; }
+
+.card { background: rgb(17, 26, 46); border-radius: 12px; padding: 10px; margin: 10px 0px; overflow-x: auto; }
+
+.g { color: rgb(52, 211, 153); }
+
+.r { color: rgb(248, 113, 113); }
+
+.gr { color: rgb(123, 134, 160); }
+
+small { color: rgb(138, 150, 176); }
+------MultipartBoundary--pr9vC8JQrpZw6ykJpLVZVkN62i08i6Ox8lLug0S8ds------
