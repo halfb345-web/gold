@@ -21,3 +21,6 @@ Forecasts are logged and scored against what price actually did once the horizon
 
 ## Tests
 `node test/unit.test.mjs` (engines on synthetic data) · `node test/e2e.mjs` (Playwright with a mocked feed; needs `playwright`).
+
+## Scalp (لمس الخط)
+`scalp/` — bounce/break signals on EMA 21/50/200 and a manual level, with in-page backtest. Offline test: `node scalp/backtest.mjs` (currently negative after spread).

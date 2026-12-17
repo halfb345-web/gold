@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سكالبينغ لمس الخط</title>
+<style>
+body{margin:0;background:#0a0d13;color:#e8edf5;font:14px system-ui,Tahoma,sans-serif;padding:10px}
+select,input,button{background:#171e2b;color:inherit;border:1px solid #2b374b;border-radius:8px;padding:8px;font:inherit}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+input{width:110px}#key{flex:1}
+canvas{width:100%;height:360px;background:#11161f;border-radius:10px;display:block;direction:ltr}
+.box{background:#11161f;border-radius:10px;padding:10px;margin-top:8px;line-height:1.7}
+.warn{background:#3a2a0b;color:#ffd78a}
+.up{color:#22d39a}.dn{color:#ff5d5d}
+table{width:100%;border-collapse:collapse;font-size:12px;text-align:center}td,th{padding:5px 2px;border-bottom:1px solid #212b3b}
+a{color:#58a6ff}
+</style>
+</head>
+<body>
+<div class="row">
+  <select id="sym"></select>
+  <select id="tf"><option value="5m">M5</option><option value="15m" selected>M15</option><option value="1h">H1</option></select>
+  <select id="rr"><option value="1">هدف 1R</option><option value="1.5" selected>هدف 1.5R</option><option value="2">هدف 2R</option></select>
+  <input id="level" type="number" step="any" placeholder="خطك الأفقي">
+  <input id="spread" type="number" step="any" title="السبريد">
+</div>
+<div class="row">
+  <input id="key" type="password" placeholder="مفتاح Twelve Data (للفوركس والذهب الحقيقي)">
+  <button id="go">تحديث</button>
+</div>
+<canvas id="cv"></canvas>
+<div class="box" id="sig">جاري التحميل…</div>
+<div class="box warn" id="bt"></div>
+<div class="box"><table><thead><tr><th>الوقت</th><th>الصفقة</th><th>الخط</th><th>دخول</th><th>النتيجة</th></tr></thead><tbody id="hist"></tbody></table></div>
+<div class="box">للتجربة على حساب ديمو فقط، ماشي نصيحة مالية. المفتاح يبقى محفوظ في متصفحك. <a href="https://twelvedata.com/pricing" target="_blank" rel="noopener">مفتاح مجاني</a></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
