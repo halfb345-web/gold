@@ -118,11 +118,17 @@ function draw(bars, sigs, live, dec) {
 }
 
 function pick() { $('spread').value = SYMS[$('sym').value][4]; $('level').value = get('level:' + $('sym').value); }
-$('sym').onchange = () => { pick(); load(); };
+$('sym').onchange = () => { const q = new URLSearchParams(location.search);
+if (SYMS[q.get('s')]) $('sym').value = q.get('s');
+if (MIN[q.get('tf')]) $('tf').value = q.get('tf');
+pick(); load(); };
 $('tf').onchange = load;
 $('go').onclick = load;
 $('rr').onchange = $('spread').onchange = render;
 $('level').onchange = () => { set('level:' + $('sym').value, $('level').value); render(); };
 addEventListener('resize', render);
+const q = new URLSearchParams(location.search);
+if (SYMS[q.get('s')]) $('sym').value = q.get('s');
+if (MIN[q.get('tf')]) $('tf').value = q.get('tf');
 pick(); load();
 setInterval(() => document.hidden || load(), 120000); // دقيقتين: ما نفوتوش 800 طلب في اليوم

@@ -47,12 +47,12 @@ function check(bars, i, L, A, flat) {
 }
 
 // الدخول عند فتح الشمعة التالية. الستوب ورا ذيل شمعة الإشارة.
-export function signals(bars, { rr = 1.5, level = 0 } = {}) {
+export function signals(bars, { rr = 1.5, level = 0, upTo = bars.length } = {}) {
   if (bars.length < 60) return [];
   const A = atr(bars), lines = LINES.map(l => ({ ...l, v: ema(bars, l.n) }));
   if (level > 0) lines.unshift({ name: 'خطك', n: 0, v: bars.map(() => level) });
   const out = [];
-  for (let i = 50; i < bars.length; i++) {
+  for (let i = 50; i < upTo; i++) {
     for (const l of lines) {
       if (i < l.n) continue;
       const s = check(bars, i, l.v, A, l.n === 0);
@@ -69,20 +69,22 @@ export function signals(bars, { rr = 1.5, level = 0 } = {}) {
 }
 
 // صفقة واحدة في كل مرة، السبريد محسوب، ولو انلمس الستوب والهدف في نفس الشمعة = خسارة
-export function backtest(bars, { rr = 1.5, spread = 0, maxBars = 12 } = {}) {
+// closed = عدد الشموع المغلقة (الإشارة منها برك). keepOpen يرجع الصفقة المفتوحة (open: true)
+export function backtest(bars, { rr = 1.5, spread = 0, maxBars = 12, closed = bars.length, keepOpen = false } = {}) {
   const trades = [];
   let free = 0;
-  for (const s of signals(bars, { rr })) {
-    if (s.i + 1 < free || s.i + 1 >= bars.length) continue;
+  for (const s of signals(bars, { rr, upTo: closed })) {
+    if (s.i + 1 < free) continue;
+    const end = s.i + maxBars;
     let exit = null, j = s.i + 1;
-    for (; j < bars.length && j <= s.i + maxBars; j++) {
+    for (; j < bars.length && j <= end; j++) {
       const b = bars[j];
       if (s.d > 0 ? b.l <= s.sl : b.h >= s.sl) { exit = s.sl; break; }
       if (s.d > 0 ? b.h >= s.tp : b.l <= s.tp) { exit = s.tp; break; }
     }
     if (exit === null) {
-      if (j <= s.i + maxBars) continue; // مازالت مفتوحة
-      j = s.i + maxBars; exit = bars[j].c;
+      if (end >= closed) { if (keepOpen) { trades.push({ ...s, open: true }); break; } continue; }
+      j = end; exit = bars[j].c;
     }
     trades.push({ ...s, r: (s.d * (exit - s.entry) - spread) / s.risk });
     free = j + 1;
