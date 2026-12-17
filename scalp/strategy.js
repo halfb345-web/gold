@@ -70,23 +70,23 @@ export function signals(bars, { rr = 1.5, level = 0, upTo = bars.length } = {}) 
 
 // صفقة واحدة في كل مرة، السبريد محسوب، ولو انلمس الستوب والهدف في نفس الشمعة = خسارة
 // closed = عدد الشموع المغلقة (الإشارة منها برك). keepOpen يرجع الصفقة المفتوحة (open: true)
-export function backtest(bars, { rr = 1.5, spread = 0, maxBars = 12, closed = bars.length, keepOpen = false } = {}) {
+export function backtest(bars, { rr = 1.5, spread = 0, maxBars = 12, closed = bars.length, keepOpen = false, level = 0 } = {}) {
   const trades = [];
   let free = 0;
-  for (const s of signals(bars, { rr, upTo: closed })) {
+  for (const s of signals(bars, { rr, level, upTo: closed })) {
     if (s.i + 1 < free) continue;
     const end = s.i + maxBars;
-    let exit = null, j = s.i + 1;
+    let exit = null, why = 'وقت', j = s.i + 1;
     for (; j < bars.length && j <= end; j++) {
       const b = bars[j];
-      if (s.d > 0 ? b.l <= s.sl : b.h >= s.sl) { exit = s.sl; break; }
-      if (s.d > 0 ? b.h >= s.tp : b.l <= s.tp) { exit = s.tp; break; }
+      if (s.d > 0 ? b.l <= s.sl : b.h >= s.sl) { exit = s.sl; why = 'ستوب'; break; }
+      if (s.d > 0 ? b.h >= s.tp : b.l <= s.tp) { exit = s.tp; why = 'هدف'; break; }
     }
     if (exit === null) {
       if (end >= closed) { if (keepOpen) { trades.push({ ...s, open: true }); break; } continue; }
       j = end; exit = bars[j].c;
     }
-    trades.push({ ...s, r: (s.d * (exit - s.entry) - spread) / s.risk });
+    trades.push({ ...s, exit, why, xi: j, xt: bars[j].t, r: (s.d * (exit - s.entry) - spread) / s.risk });
     free = j + 1;
   }
   return trades;

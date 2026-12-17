@@ -9,12 +9,13 @@ body{margin:0;background:#0a0d13;color:#e8edf5;font:14px system-ui,Tahoma,sans-s
 select,input,button{background:#171e2b;color:inherit;border:1px solid #2b374b;border-radius:8px;padding:8px;font:inherit}
 .row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 input{width:110px}#key{flex:1}
-canvas{width:100%;height:360px;background:#11161f;border-radius:10px;display:block;direction:ltr}
+canvas{width:100%;height:420px;background:#11161f;border-radius:10px;display:block;direction:ltr}
 .box{background:#11161f;border-radius:10px;padding:10px;margin-top:8px;line-height:1.7}
 .warn{background:#3a2a0b;color:#ffd78a}
 .up{color:#22d39a}.dn{color:#ff5d5d}
 table{width:100%;border-collapse:collapse;font-size:12px;text-align:center}td,th{padding:5px 2px;border-bottom:1px solid #212b3b}
 a{color:#58a6ff}
+.nav{justify-content:center;margin:6px 0}.nav button{min-width:48px}.mu{color:#8693a8;font-size:12px}tr[data-n]{cursor:pointer}
 </style>
 </head>
 <body>
@@ -31,9 +32,12 @@ a{color:#58a6ff}
   <button id="go">تحديث</button>
 </div>
 <canvas id="cv"></canvas>
+<div class="row nav" dir="ltr"><button id="older">◀</button><button id="newer">▶</button><button id="zin">＋</button><button id="zout">－</button><button id="now">الآن</button></div>
+<div class="mu">▲▼ دخول · ✕ خروج · أحمر متقطع ستوب · أخضر متقطع هدف. اضغط على صفقة تشوف تفاصيلها.</div>
+<div class="box" id="det" hidden></div>
 <div class="box" id="sig">جاري التحميل…</div>
 <div class="box warn" id="bt"></div>
-<div class="box"><table><thead><tr><th>الوقت</th><th>الصفقة</th><th>الخط</th><th>دخول</th><th>النتيجة</th></tr></thead><tbody id="hist"></tbody></table></div>
+<div class="box"><table><thead><tr><th>#</th><th>الوقت</th><th>الصفقة</th><th>دخول</th><th>خروج</th><th>النتيجة</th></tr></thead><tbody id="hist"></tbody></table></div>
 <div class="box">للتجربة على حساب ديمو فقط، ماشي نصيحة مالية. المفتاح يبقى محفوظ في متصفحك. <a href="https://twelvedata.com/pricing" target="_blank" rel="noopener">مفتاح مجاني</a></div>
 <script type="module" src="app.js"></script>
 </body>
