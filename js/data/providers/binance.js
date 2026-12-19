@@ -1,12 +1,10 @@
 // Binance public market data: PAXG/USDT (1 PAXG = 1 troy oz of gold, tracks XAUUSD closely).
 // No API key needed. One combined WebSocket carries all six timeframes => one synchronized feed.
 import { TIMEFRAMES } from '../../core/timeframes.js';
+import { binanceKlines } from '../../core/net.js';
 
-const REST_HOSTS = ['https://data-api.binance.vision', 'https://api.binance.com'];
 const WS_HOSTS = ['wss://data-stream.binance.vision', 'wss://stream.binance.com:9443'];
 const SYMBOL = 'PAXGUSDT';
-
-const parseRest = k => ({ t: k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[5] });
 
 export class BinanceProvider {
   constructor() {
@@ -21,19 +19,9 @@ export class BinanceProvider {
     this._hostIdx = 0;
   }
 
-  async history(tf, limit = 600) {
-    let lastErr;
-    for (const host of REST_HOSTS) {
-      try {
-        const url = `${host}/api/v3/klines?symbol=${SYMBOL}&interval=${tf.binance}&limit=${limit}`;
-        const res = await fetch(url);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const rows = await res.json();
-        if (!Array.isArray(rows)) throw new Error('bad payload');
-        return rows.map(parseRest);
-      } catch (e) { lastErr = e; }
-    }
-    throw new Error(`Binance history ${tf.id}: ${lastErr?.message || lastErr}`);
+  // Timeout + host fallback live in net.js, so a blocked host can't hang the page.
+  history(tf, limit = 600) {
+    return binanceKlines(SYMBOL, tf.binance, limit);
   }
 
   // onKline(tfId, bar, isClosed) ; onStatus(state, detail)

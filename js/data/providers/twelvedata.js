@@ -3,14 +3,7 @@
 // aggregates it into 5m..4h (one base feed keeps every timeframe synchronized).
 // Higher timeframes are re-synced from the API periodically to correct any drift.
 import { TIMEFRAMES } from '../../core/timeframes.js';
-
-const BASE = 'https://api.twelvedata.com';
-
-function parseTime(s) {
-  // "2026-12-10 23:00:00" (timezone=UTC) or "2026-12-10"
-  const iso = s.length <= 10 ? `${s}T00:00:00Z` : `${s.replace(' ', 'T')}Z`;
-  return Date.parse(iso);
-}
+import { twelveSeries } from '../../core/net.js';
 
 export class TwelveDataProvider {
   constructor({ apiKey, pollSeconds = 75 }) {
@@ -27,15 +20,9 @@ export class TwelveDataProvider {
     this._resyncIdx = 1;
   }
 
-  async _series(tf, size) {
-    const url = `${BASE}/time_series?symbol=XAU/USD&interval=${tf.td}&outputsize=${size}&timezone=UTC&order=ASC&apikey=${encodeURIComponent(this.apiKey)}`;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const j = await res.json();
-    if (j.status === 'error' || !Array.isArray(j.values)) throw new Error(j.message || 'Twelve Data error');
-    const bars = j.values.map(v => ({ t: parseTime(v.datetime), o: +v.open, h: +v.high, l: +v.low, c: +v.close, v: +(v.volume || 0) }));
-    bars.sort((a, b) => a.t - b.t);
-    return bars;
+  // Timeout + readable errors (bad key / rate limit) live in net.js.
+  _series(tf, size) {
+    return twelveSeries('XAU/USD', tf.td, size, this.apiKey);
   }
 
   history(tf, limit = 600) {

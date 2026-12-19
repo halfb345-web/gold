@@ -60,6 +60,18 @@ export class MarketDataHub extends Emitter {
     const anyLoaded = [...this.series.values()].some(s => s.loaded);
     if (!anyLoaded) this._setStatus('error', [...this.series.values()].map(s => s.error).find(Boolean) || 'no data');
 
+    // A timeframe that failed (rate limit, blip) is retried in the background, so it can't
+    // stay empty forever. 65s = just past Twelve Data's one-minute credit window.
+    const retryFailed = async attempt => {
+      const failed = TIMEFRAMES.filter(t => !this.series.get(t.id).loaded);
+      if (!failed.length || attempt > 4) return;
+      await new Promise(r => setTimeout(r, 65_000));
+      if (this.provider !== p) return;
+      for (const tf of failed) { this.series.get(tf.id).error = null; await loadOne(tf); }
+      retryFailed(attempt + 1);
+    };
+    retryFailed(1);
+
     p.start(
       (tfId, bar, closed) => this._upsert(tfId, bar, closed),
       (state, detail) => this._setStatus(state, detail),

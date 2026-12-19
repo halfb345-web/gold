@@ -1,4 +1,5 @@
 import { LINES, ema, signals, backtest, stats } from './strategy.js';
+import { binanceKlines, twelveSeries, yahooBars } from '../js/core/net.js';
 
 // [الاسم، المصدر، الرمز، الخانات، السبريد التقريبي]
 const SYMS = [
@@ -20,19 +21,20 @@ try { oldKey = JSON.parse(localStorage.getItem('goldai:config'))?.tdApiKey || ''
 $('key').value = get('key') || oldKey;
 let data = null, seq = 0;
 
+const YS = { 'XAU/USD': 'XAUUSD=X', 'USD/JPY': 'USDJPY=X', 'EUR/USD': 'EURUSD=X', 'GBP/USD': 'GBPUSD=X' };
+const YR = { '5m': ['5m', '5d'], '15m': ['15m', '20d'], '1h': ['60m', '90d'] };
+
 async function fetchBars([, src, sym], tf) {
-  if (src === 'bn') {
-    const r = await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${sym}&interval=${tf}&limit=1000`);
-    if (!r.ok) throw new Error('Binance HTTP ' + r.status);
-    return (await r.json()).map(k => ({ t: k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4] }));
-  }
+  if (src === 'bn') return binanceKlines(sym, tf, 1000);
+  // Twelve Data بالمفتاح، وإذا فشل (مفتاح غلط/حد الطلبات/محجوب) Yahoo بلا مفتاح
   const key = $('key').value.trim();
-  if (!key) throw new Error('دخل مفتاح Twelve Data، ولا اختار الذهب PAXG');
-  const int = tf === '1h' ? '1h' : tf.replace('m', 'min');
-  const r = await fetch(`https://api.twelvedata.com/time_series?symbol=${sym}&interval=${int}&outputsize=5000&timezone=UTC&order=ASC&apikey=${encodeURIComponent(key)}`);
-  const j = await r.json();
-  if (!Array.isArray(j.values)) throw new Error(j.message || 'خطأ في البيانات');
-  return j.values.map(v => ({ t: Date.parse(v.datetime.replace(' ', 'T') + 'Z'), o: +v.open, h: +v.high, l: +v.low, c: +v.close }));
+  let why = '';
+  if (key) {
+    try { return await twelveSeries(sym, tf === '1h' ? '1h' : tf.replace('m', 'min'), 5000, key); }
+    catch (e) { why = e.message; }
+  }
+  try { return await yahooBars(YS[sym], ...YR[tf]); }
+  catch (e) { throw new Error([why, 'Yahoo: ' + e.message].filter(Boolean).join(' · ')); }
 }
 
 async function load() {
